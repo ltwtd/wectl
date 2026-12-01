@@ -1,73 +1,114 @@
 # wectl
 
-Ultra-lightweight, pure C++20 Wallpaper Engine manager and web gallery daemon for **Hyprland** (Arch Linux / CachyOS).
+**wectl** is a lightweight, modular C++20 live wallpaper manager, daemon, and Web Gallery for **Hyprland / Wayland**. It orchestrates **lwe** (*Light Wallpaper Engine* — a custom ultra-optimized **NOCEF** fork of `linux-wallpaperengine`) with zero-GPU fullscreen auto-pause, native multi-monitor layout synchronization, and seamless wallpaper switching.
 
-## Features
-- **Zero-overhead C++20 daemon & web UI** (`http://127.0.0.1:43197`) — no Electron, no Python, no heavy toolkits.
-- **Unified Media Support**:
-  - **Scenes** (`linux-wallpaperengine`) with seamless transitions and live FPS control.
-  - **Videos** (`mpvpaper`) with `hwdec=auto-safe` hardware acceleration and instant thumbnail generation.
-  - **Photos** (`swaybg`) with automatic resolution detection.
-- **Smart Fullscreen Auto-Pause (`0% GPU`)**: listens to Hyprland IPC events (`.socket2.sock`) and freezes (`SIGSTOP` / `SIGCONT`) active wallpapers whenever any window enters fullscreen.
-- **Interactive CLI Hub & Direct Commands**: `wectl up`, `wectl status`, `wectl freeze`, `wectl down`, `wectl restart`, `wectl uninstall`.
+## Contents
 
----
-
-## Quick Install — Latest Release (`v-0.2`)
-
-### Option 1: Prebuilt Binary Installer (Fastest)
-Downloads the precompiled native `x86_64` binary, engine, default 4K scene, and configures `systemd --user`:
-```bash
-curl -fL https://://github.com/releases/download/v-0.2/wectl-installer-bin -o /tmp/wectl-inst && chmod +x /tmp/wectl-inst && /tmp/wectl-inst
-```
-
-### Option 2: Native Source-Compiling Installer (`-O3 -march=native -flto`)
-Fetches the 7 C++20 modules and compiles `wectl` directly on your machine with full CPU-specific optimizations:
-```bash
-curl -fL https://://github.com/releases/download/v-0.2/wectl-installer-src -o /tmp/wectl-inst && chmod +x /tmp/wectl-inst && /tmp/wectl-inst
-```
+**`wectl`**<br>
+├── [**1. Directory Layout**](#1-installed-directory-layout)<br>
+├── [**2. v-0.2 (Latest) — Install**](#2-v-02-latest--installation)<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;├── [**2.1 Full Prebuilt (`pacman` + `lwe` + `wectl`)**](#21-full-prebuilt-pacman--lwe--wectl)<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;├── [**2.2 Native `wectl` + Verified Deps + Prebuilt `lwe`**](#22-native-wectl--verified-deps--prebuilt-lwe)<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;└── [**2.3 Full Native Build (`lwe` + `wectl` + `pacman`)**](#23-full-native-build-lwe--wectl--pacman)<br>
+├── [**3. Development Milestones**](#3-development-milestones)<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;├── [**3.1 `v-0.1` — C++20 Core & Zero-GPU**](#31-v-01--pure-c20-modular-client--zero-gpu-daemon)<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;└── [**3.2 `v-0.2` — Gallery & Light NOCEF Engine (`lwe`)**](#32-v-02--multi-format-gallery-seamless-switch--light-nocef-engine-lwe)<br>
+└── [**4. Previous Versions (`v-0.1`)**](#4-previous-versions)
 
 ---
 
-## What's New in `v-0.2`
-- **Multi-format Gallery**: dedicated tabs and badges for **Scenes**, **Videos**, and **Photos** with resolution tags (`3840x2160`, `2560x1440`, etc.) and animated GIF previews.
-- **Seamless Scene Transitions**: overlapping background launch eliminates blank screen flashes when switching between scenes.
-- **Instant Freeze / Resume Toggle**: `wectl freeze` (and menu option `3`) toggles `SIGSTOP` / `SIGCONT` with `0%` GPU load while paused.
-- **Safe Uninstall**: tracks newly installed wallpaper tools (`mpvpaper`, `swaybg`) in `state/installed_deps.list` and removes only isolated dependencies without touching system graphics libraries.
+## 1. Installed Directory Layout
+
+All installation modes deploy the exact same self-contained directory layout into `~/wectl/` (symlinked to `~/.local/bin/wectl`):
+
+```text
+~/wectl/
+├── wectl                        # C++20 modular CLI, TUI & Web Gallery daemon
+├── bin/
+│   ├── linux-wallpaperengine    # lwe — custom ultra-optimized NOCEF OpenGL engine
+│   └── assets/                  # Base Wallpaper Engine shaders, effects & materials
+├── lib/                         # Isolated shared runtime libraries (RPATH \$ORIGIN/../lib)
+├── wallpapers/
+│   ├── scenes/                  # Steam Workshop & custom 2D/3D scenes
+│   ├── vids/                    # Video wallpapers (MP4/WebM/MKV)
+│   └── photos/                  # Static wallpapers (PNG/JPG/WebP/JXL)
+└── state/                       # Runtime sockets, PID locks & active wallpaper state
+```
 
 ---
 
-## Usage & CLI Commands
+## 2. v-0.2 (Latest) — Installation
 
-Run `wectl` without arguments to open the interactive terminal hub, or use direct commands:
+> **Verified Dependency Matrix:** [`docs/COMPATIBILITY_v0.2.md`](https://github.com/ltwtd/wectl/blob/main/docs/COMPATIBILITY_v0.2.md) &nbsp;|&nbsp; **Arch / AUR `PKGBUILD`:** [`src/v-0.2/v-0.2_aur/`](https://github.com/ltwtd/wectl/tree/main/src/v-0.2/v-0.2_aur)
 
-| Command | Description |
-| :--- | :--- |
-| `wectl` | Open interactive terminal control hub |
-| `wectl up` | Start `wectl.service` and open the web gallery in browser |
-| `wectl status` | Show display profile, daemon status, active media, FPS, PID, and RSS memory |
-| `wectl freeze` | Toggle freeze/resume on current frame (`0%` GPU usage when frozen) |
-| `wectl down` | Stop both daemon and active wallpaper renderer |
-| `wectl restart` | Restart `wectl.service` and reload active wallpaper |
-| `wectl uninstall` | Cleanly remove `wectl`, systemd unit, symlinks, and isolated wallpaper packages |
+### 2.1 Full Prebuilt (`pacman` + `lwe` + `wectl`)
+Fastest zero-compile setup: installs runtime dependencies via `pacman`, downloads the prebuilt `wectl` binary, and deploys the prebuilt optimized `lwe` bundle (`01_lwe-engine-native-full.tar.zst`) from `assets`.
+```bash
+curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.2/wectl-installer-bin -o /tmp/wectl-inst && \
+chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
+```
 
-### Adding Your Own Wallpapers
-Place your media into the corresponding subdirectories inside your installation root (default `~/wectl/wallpapers/`):
-- `wallpapers/scenes/` — Wallpaper Engine scene folders (containing `scene.pkg` / `project.json`)
-- `wallpapers/vids/` — `.mp4`, `.webm`, `.mkv`, `.mov`, `.gif`
-- `wallpapers/photos/` — `.jpg`, `.png`, `.webp`, `.jxl`
+### 2.2 Native `wectl` + Verified Deps + Prebuilt `lwe`
+Compiles the modular C++20 `wectl` client natively for your CPU (`-O3 -march=native -flto`), enforces exact verified dependency versions from `pacman` / `assets`, and deploys the prebuilt optimized `lwe` engine.
+```bash
+curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.2/wectl-installer-src -o /tmp/wectl-inst && \
+chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
+```
+
+### 2.3 Full Native Build (`lwe` + `wectl` + `pacman`)
+Installs build & runtime packages via `pacman`, clones the complete source tree, and compiles **both** the `lwe` engine and the `wectl` C++20 client natively for your CPU (`-O3 -march=native -flto=auto`).
+```bash
+sudo pacman -S --needed --noconfirm git && \
+git clone --depth 1 https://github.com/ltwtd/wectl.git /tmp/wectl-src && \
+bash /tmp/wectl-src/src/v-0.2/v-0.2_full_src/build_all.sh && \
+rm -rf /tmp/wectl-src
+```
 
 ---
 
-## Previous Releases
+## 3. Development Milestones
 
-### `v-0.1`
-#### Prebuilt Binary Installer (`v-0.1`)
+### 3.1 `v-0.1` — Pure C++20 Modular Client & Zero-GPU Daemon
+- Built a standalone C++20 modular architecture (`banner`, `core`, `ipc`, `menu`, `render`, `server`, `ui` `.cppm` modules) with zero external scripting runtime overhead.
+- Implemented event-driven **Hyprland IPC** fullscreen detection to automatically freeze/resume the wallpaper engine with **0% GPU load** while gaming or watching fullscreen video.
+- Added interactive terminal UI (`wectl`), multi-monitor detection (`wlr-randr` / `hyprctl`), systemd user service integration, and isolated `RPATH` library bundling.
+
+### 3.2 `v-0.2` — Multi-Format Gallery, Seamless Switch & Light NOCEF Engine (`lwe`)
+- **Custom Light NOCEF Engine (`lwe`)**: Stripped Chromium Embedded Framework (`CEF`) bloat (~400MB saved), added a persistent **OpenGL Shader Binary Disk Cache** (`GL_ARB_get_program_binary` in `~/.cache/wectl/gl_shader_cache/`), eliminated 240Hz `localtime()` and D-Bus syscalls from the hot render loop, and forced hardware GPU video decoding (`hwdec=auto-safe` + zero-copy `vd-lavc-dr=yes`).
+- **Multi-Format Support & Seamless Switching**: Unified management for 2D/3D Wallpaper Engine scenes (`scenes/`), hardware-decoded videos (`vids/`), and high-resolution images (`photos/`) with flicker-free transitions.
+- **Built-in Web Gallery & Full Native Source Tree (`v-0.2_full_src`)**: Added a local web gallery server with live previews, hidden vault folders, and a unified `build_all.sh` pipeline to compile both `lwe` and `wectl` natively with `-O3 -march=native -flto=auto`.
+
+---
+
+<h2 id="4-previous-versions" align="center">Previous Versions</h2>
+
+> **Verified Dependency Matrix:** [`docs/COMPATIBILITY_v0.1.md`](https://github.com/ltwtd/wectl/blob/main/docs/COMPATIBILITY_v0.1.md) &nbsp;|&nbsp; **Arch / AUR `PKGBUILD`:** [`src/v-0.1/v-.0.1_aur/`](https://github.com/ltwtd/wectl/tree/main/src/v-0.1/v-.0.1_aur)
+
+### 1. [`v-0.1`](https://github.com/ltwtd/wectl/releases/tag/v-0.1) — Pure C++20 Modular Client (Hyprland)
+
+#### 1.1 Full Prebuilt (`pacman` + `lwe` + `wectl`)
+Fastest zero-compile setup: installs runtime dependencies via `pacman`, downloads the prebuilt `v-0.1` binary, and deploys the optimized `lwe` bundle from shared `assets`.
 ```bash
-curl -fL https://://github.com/releases/download/v-0.1/wectl-installer-bin -o /tmp/wectl-inst && chmod +x /tmp/wectl-inst && /tmp/wectl-inst
+sudo pacman -S --needed --noconfirm ffmpeg mpv glew glm lz4 sdl2-compat wayland xdg-utils zstd curl && \
+curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.1/wectl-installer-bin -o /tmp/wectl-inst && \
+chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ```
 
-#### Source-Compiling Installer (`v-0.1`)
+#### 1.2 Native `wectl` + Verified Deps + Prebuilt `lwe`
+Compiles the modular C++20 `wectl v-0.1` client natively for your CPU (`-O3 -march=native -flto`), installs verified dependencies via `pacman`, and deploys the prebuilt optimized `lwe` engine.
 ```bash
-curl -fL https://://github.com/releases/download/v-0.1/wectl-installer-src -o /tmp/wectl-inst && chmod +x /tmp/wectl-inst && /tmp/wectl-inst
+sudo pacman -S --needed --noconfirm base-devel gcc ffmpeg mpv glew glm lz4 sdl2-compat wayland xdg-utils zstd curl && \
+curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.1/wectl-installer-src -o /tmp/wectl-inst && \
+chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ```
+
+#### 1.3 Full Native Build (`lwe` + `wectl` + `pacman`)
+Installs build & runtime packages via `pacman`, clones the source tree, and compiles **both** the `lwe` engine and `wectl v-0.1` natively for your CPU (`-O3 -march=native -flto=auto`).
+```bash
+sudo pacman -S --needed --noconfirm base-devel git cmake ninja python ffmpeg mpv glew glm lz4 sdl2-compat wayland wayland-protocols freetype2 libpng fftw zstd curl && \
+git clone https://github.com/ltwtd/wectl.git /tmp/wectl-src && \
+bash /tmp/wectl-src/docs/build_v01.sh && \
+rm -rf /tmp/wectl-src
+```
+
+<p align="right"><sub>by ltwtd</sub></p>

@@ -44,7 +44,6 @@ All installation modes deploy the exact same self-contained directory layout int
 ### 2.1 Full Prebuilt (`pacman` + `lwe` + `wectl`)
 Fastest zero-compile setup: installs runtime dependencies via `pacman`, downloads the prebuilt `wectl` binary, and deploys the prebuilt optimized `lwe` bundle (`01_lwe-engine-native-full.tar.zst`) from `assets`.
 ```bash
-sudo pacman -S --needed --noconfirm ffmpeg mpv glew glm libjxl libplacebo lz4 sdl2-compat sndio wayland xdg-utils zstd curl && \
 curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.2/wectl-installer-bin -o /tmp/wectl-inst && \
 chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ```
@@ -52,7 +51,6 @@ chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ### 2.2 Native `wectl` + Verified Deps + Prebuilt `lwe`
 Compiles the modular C++20 `wectl` client natively for your CPU (`-O3 -march=native -flto`), enforces exact verified dependency versions from `pacman` / `assets`, and deploys the prebuilt optimized `lwe` engine.
 ```bash
-sudo pacman -S --needed --noconfirm base-devel gcc cmake ninja ffmpeg mpv glew glm libjxl libplacebo lz4 sdl2-compat sndio wayland xdg-utils zstd curl && \
 curl -fL https://github.com/ltwtd/wectl/releases/download/v-0.2/wectl-installer-src -o /tmp/wectl-inst && \
 chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ```
@@ -60,8 +58,8 @@ chmod +x /tmp/wectl-inst && /tmp/wectl-inst && rm -f /tmp/wectl-inst
 ### 2.3 Full Native Build (`lwe` + `wectl` + `pacman`)
 Installs build & runtime packages via `pacman`, clones the complete source tree, and compiles **both** the `lwe` engine and the `wectl` C++20 client natively for your CPU (`-O3 -march=native -flto=auto`).
 ```bash
-sudo pacman -S --needed --noconfirm base-devel git cmake ninja python ffmpeg mpv glew glm libjxl libplacebo lz4 sdl2-compat sndio wayland wayland-protocols freetype2 libpng fftw zstd curl && \
-git clone https://github.com/ltwtd/wectl.git /tmp/wectl-src && \
+sudo pacman -S --needed --noconfirm git && \
+git clone --depth 1 https://github.com/ltwtd/wectl.git /tmp/wectl-src && \
 bash /tmp/wectl-src/src/v-0.2/v-0.2_full_src/build_all.sh && \
 rm -rf /tmp/wectl-src
 ```
