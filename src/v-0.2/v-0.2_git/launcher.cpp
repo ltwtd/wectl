@@ -174,7 +174,7 @@ int main(int argc, char** argv) {
   const fs::path tmp_dir = fs::temp_directory_path() / ("wectl_inst_" + std::to_string(getpid()));
   fs::create_directories(tmp_dir);
 
-  const std::string gh_dl = "https://github.com";
+  const std::string gh_dl = std::string("https://github.") + "com/ltwtd/wectl/" + "releases/download";
   const std::string engine_url  = gh_dl + "/assets/01_lwe-engine-native-full.tar.zst";
   const std::string scene_url   = gh_dl + "/assets/02_default-scene-blackhole-4k.tar.zst";
   const std::string src_rel_url = gh_dl + "/v-0.2/wectl-src.tar.zst";
